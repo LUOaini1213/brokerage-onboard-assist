@@ -8,6 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 from boa.io import sha256_lf
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -152,13 +154,63 @@ def _members(data, prefix=""):
             yield prefix + info.filename, b
 
 
+def _owner_names():
+    """The owner's name as written in LICENSE (words of four letters or more), so it is not repeated here."""
+    holder = re.search(r"Copyright \(c\) \d+ ([^(\n]+)", (ROOT / "LICENSE").read_text(encoding="utf-8")).group(1)
+    names = [w for w in holder.split() if len(w) >= 4]
+    assert names
+    return names
+
+
+def account_identifiers(blob):
+    """What in the bytes of an exported file would point to a real account: addresses, sites, tenants, environments
+    and ids of people. Any value that is not a listed placeholder is refused, so no list of real values is needed."""
+    text = blob.replace(b"\0", b"").decode("utf-8", "replace")
+    found = [m for m in re.findall(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}", text) if m != "owner@example.edu"]
+    found += [h for h in re.findall(r"([\w-]+)\.sharepoint\.com", text) if h != "contoso-my"]
+    found += [u for u in re.findall(r"/personal/(\w+)", text) if u != "owner_example_edu"]
+    found += re.findall(r"[\w-]+\.onmicrosoft\.com", text)
+    found += [d for d in re.findall(r"[\w-]+[._]edu\b", text) if not re.fullmatch(r"example\.edu|owner_example_edu", d)]
+    found += re.findall(r"(?<![0-9a-fA-F-])[A-Za-z]\d{7}(?![0-9a-zA-Z-])", text)
+    found += [e for e in re.findall(r'"sourceEnvironment":"([^"]+)"', text) if not e.startswith("Contoso ")]
+    # directory ids of the person and the tenant
+    ids = re.findall(r'"(?:creator|createdBy|lastModifiedBy|owner)"\s*:\s*(?:\{[^{}]*?"id"\s*:\s*)?"([0-9a-fA-F-]{36})"', text)
+    ids += re.findall(r'"(?:tenantId|objectId|principalId|userId)"\s*:\s*"([^"]+)"', text)
+    # environment ids; the default environment's id is "Default-" and the tenant id
+    ids += re.findall(r"(?i)(?:\bdefault-|/environments/)([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})", text)
+    found += [i for i in ids if i != "00000000-0000-0000-0000-000000000000"]
+    found += [n for n in _owner_names() if n.lower() in text.lower()]
+    return found
+
+
 def test_exports_open_and_hold_no_account_identifier():
-    import re
-    # a university account id (letter + 7 digits), a real e-mail domain, a real SharePoint tenant, a personal name
-    bad = re.compile(rb"(?<![0-9a-fA-F-])[eE]\d{7}(?![0-9a-fA-F-])|@u\.nus\.edu|nus\.edu|nusu|(?<!contoso)(?<!contoso-my)\.sharepoint\.com|Wenjie", re.I)
     for name in PACKAGES:
-        found = [(m, bad.findall(b)[:3]) for m, b in _members((EXPORT / name).read_bytes()) if bad.search(b)]
+        members = list(_members((EXPORT / name).read_bytes()))
+        assert len(members) >= 5, name
+        found = [(m, bad[:3]) for m, b in members if (bad := account_identifiers(b))]
         assert not found, (name, found)
+    for p in (EXPORT / "src").iterdir():
+        assert not account_identifiers(p.read_bytes()), p.name
+
+
+@pytest.mark.parametrize("planted", [
+    '{"creator": {"id": "12345678-1234-1234-1234-123456789abc", "type": "User"}}',
+    '{"creator": {"type": "User", "id": "12345678-1234-1234-1234-123456789abc"}}',
+    '"environmentName":"Default-12345678-1234-1234-1234-123456789abc"',
+    "/providers/Microsoft.PowerApps/environments/12345678-1234-1234-1234-123456789abc/apis",
+    '{"lastModifiedBy":"12345678-1234-1234-1234-123456789abc"}',
+    '{"tenantId": "12345678-1234-1234-1234-123456789abc"}',
+    '"someone@uni.example.org"', "https://tenant-my.sharepoint.com/", "https://contoso-my.sharepoint.com/personal/x_uni_org",
+    '"sourceEnvironment":"Some University (default)"', "account A1234567"])
+def test_account_identifier_check_can_fail(planted):
+    assert account_identifiers(planted.encode()) and account_identifiers(planted.encode("utf-16-le"))
+
+
+def test_rule_coverage_stated_in_the_documents():
+    rules = json.loads((ROOT / "rules" / "rulebook.json").read_text(encoding="utf-8"))["rules"]
+    said = f"{sum(bool(r['automated_check']) for r in rules)} of the {len(rules)} rules"
+    for name in ("README.md", "flow1_enrolment_readiness.md"):
+        assert said in (PP / name).read_text(encoding="utf-8"), (name, said)
 
 
 def test_extracted_sources_match_the_packages():

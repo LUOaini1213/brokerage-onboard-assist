@@ -20,7 +20,7 @@ are paraphrased from official public pages and are a study aid, not customs or l
 | 3. Validator | Document-readiness checks that cite the rules, a readiness score and a draft customer handling note | tested with hand-worked cases |
 | 4. Root-cause analytics | Hold-reason Pareto, time to release by reason and lane, a classifier from hold notes to reason codes | computed on the synthetic data only |
 | 5. [Power BI project](powerbi) | PBIP: TMDL semantic model and PBIR report (funnel, first-three hold rate, Pareto, clearance lead time, action log) | **not yet opened in Power BI Desktop**; checked offline (below) |
-| 6. [Power Apps and Power Automate](power-platform/README.md) | A canvas app and two cloud flows on three Microsoft Lists | **built and tested by hand in a Microsoft 365 account**; package exports included |
+| 6. [Power Apps and Power Automate](power-platform/README.md) | A canvas app and two cloud flows on three Microsoft Lists | **built and tested by hand in a Microsoft 365 account** (one test case per flow; app tried only in preview); package exports included |
 
 ## Headline numbers (synthetic data)
 
@@ -36,9 +36,9 @@ computes what it says; they are not findings about any real operation.
 | Holds; most frequent reason; reasons covering 80% of holds | {{n_holds}}; {{pareto_top}} ({{pareto_top_share}}); {{pareto_vital_n}} of 11 ({{pareto_vital_share}}) | `results/analytics/pareto.csv` |
 | Median hours from hold to release: all / slowest reason / fastest reason | {{release_median}} / {{release_slowest}} {{release_slowest_h}} / {{release_fastest}} {{release_fastest_h}} | `results/analytics/release_by_reason.csv` |
 | Median clearance hours: all / slowest lane / fastest lane | {{clearance_median}} / {{clearance_slowest}} {{clearance_slowest_h}} / {{clearance_fastest}} {{clearance_fastest_h}} | `results/analytics/clearance_by_lane.csv` |
-| Holds whose reason the readiness check had flagged before lodgement | {{detect_same}} | `results/analytics/readiness_detection_by_reason.csv` |
+| Holds whose reason the readiness check had flagged before lodgement (an upper bound: the defects and the checks were written together) | {{detect_same}} | `results/analytics/readiness_detection_by_reason.csv` |
 | Hold rate of shipments with / without a blocking finding | {{flagged_rate}} of {{flagged_n}} / {{unflagged_rate}} of {{unflagged_n}} | `results/summary.json` |
-| Actions logged; open; overdue; closed on time | {{n_actions}}; {{actions_open}}; {{actions_overdue}}; {{actions_on_time}} | `results/kpis.json` |
+| Actions logged; still open; past due (closed late, or still open after the due date); share of closed actions closed on time | {{n_actions}}; {{actions_open}}; {{actions_overdue}}; {{actions_on_time}} | `results/kpis.json` |
 | Hold-note classifier accuracy: seen-template test / held-out-template test | {{clf_seen_acc}} / {{clf_held_acc}} | `results/classifier/metrics.json` |
 | Mutation check: planted bugs caught | {{mutation}} | `results/mutation_report.json` |
 
@@ -125,13 +125,16 @@ templates per reason that were written with different vocabulary and kept out of
 
 | Method ({{clf_train}} training notes) | Seen-template test (n = {{clf_seen_n}}) | Held-out-template test (n = {{clf_held_n}}) |
 |---|---|---|
-| TF-IDF + logistic regression | {{clf_seen_acc}} | {{clf_held_acc}} (95% bootstrap interval {{clf_held_ci}}), macro-F1 {{clf_held_f1}} |
+| TF-IDF + logistic regression | {{clf_seen_acc}} | {{clf_held_acc}} (95% note-level bootstrap interval {{clf_held_ci}}), macro-F1 {{clf_held_f1}} |
 | Keyword rules written by hand | {{clf_seen_kw}} | {{clf_held_kw}} |
 | Majority class | {{clf_seen_major}} | {{clf_held_major}} |
 {{llm_rows}}
 
 The seen-template score mostly measures template memorisation. On unseen phrasings accuracy drops to
 {{clf_held_acc}}: the model learned the wording of the templates more than the meaning of the reasons.
+The intervals in the table resample notes, which is too optimistic: the {{clf_held_n}} held-out notes come from only
+{{clf_held_templates}} templates, and the model mostly gets a whole template right or wrong. Resampling templates
+instead gives {{clf_held_ci_template}}.
 Leave-one-template-out over all eight templates gives {{clf_loto_acc}} pooled accuracy (macro-F1 {{clf_loto_f1}}),
 with the worst fold (template {{clf_loto_worst_k}}) at {{clf_loto_worst}}. None of this says how the model would do
 on notes written by people; that needs real notes.
@@ -170,7 +173,7 @@ connectors only: a canvas app "Brokerage Onboard Assist" (enrolment screen and a
 hold highlighting and an action form) and two cloud flows (an enrolment readiness check and a first-three-shipments
 hold alert) on three Microsoft Lists with synthetic rows. One test case was run for each flow and one action was
 logged from the app in preview. The app has not been shared with other users. The **package exports of the app
-and both flows are in `power-platform/export/`**, with the account name and site address replaced by placeholders:
+and both flows are in `power-platform/export/`**, with account identifiers replaced by placeholders:
 [power-platform/README.md](power-platform/README.md) gives the facts, the build sheets and three screenshots.
 
 ![First three shipments screen of the canvas app](power-platform/screenshots/app_first_three_shipments.png)
