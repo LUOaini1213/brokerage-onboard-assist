@@ -36,9 +36,9 @@ computes what it says; they are not findings about any real operation.
 | Holds; most frequent reason; reasons covering 80% of holds | 551; INVOICE_DATA (18.5%); 7 of 11 (81.7%) | `results/analytics/pareto.csv` |
 | Median hours from hold to release: all / slowest reason / fastest reason | 19.2 / BIOSECURITY 74.9 / PERMIT_TIMING 5.0 | `results/analytics/release_by_reason.csv` |
 | Median clearance hours: all / slowest lane / fastest lane | 16.6 / SG-AU-SEA 28.4 / MY-SG-ROAD 3.5 | `results/analytics/clearance_by_lane.csv` |
-| Holds whose reason the readiness check had flagged before lodgement | 82.6% | `results/analytics/readiness_detection_by_reason.csv` |
+| Holds whose reason the readiness check had flagged before lodgement (an upper bound: the defects and the checks were written together) | 82.6% | `results/analytics/readiness_detection_by_reason.csv` |
 | Hold rate of shipments with / without a blocking finding | 68.0% of 594 / 7.2% of 1,120 | `results/summary.json` |
-| Actions logged; open; overdue; closed on time | 1,267; 120; 477; 68.9% | `results/kpis.json` |
+| Actions logged; still open; past due (closed late, or still open after the due date); share of closed actions closed on time | 1,267; 120; 477; 68.9% | `results/kpis.json` |
 | Hold-note classifier accuracy: seen-template test / held-out-template test | 100.0% / 48.3% | `results/classifier/metrics.json` |
 | Mutation check: planted bugs caught | 42 of 42 | `results/mutation_report.json` |
 
@@ -125,18 +125,21 @@ templates per reason that were written with different vocabulary and kept out of
 
 | Method (304 training notes) | Seen-template test (n = 100) | Held-out-template test (n = 147) |
 |---|---|---|
-| TF-IDF + logistic regression | 100.0% | 48.3% (95% bootstrap interval 40.1% to 55.8%), macro-F1 0.34 |
+| TF-IDF + logistic regression | 100.0% | 48.3% (95% note-level bootstrap interval 40.1% to 55.8%), macro-F1 0.34 |
 | Keyword rules written by hand | 88.0% | 11.6% |
 | Majority class | 19.0% | 17.0% |
 | Local LLM, qwen3.5:4b through Ollama 0.40.2, zero-shot | 96.0% (92.0% to 99.0%) | 96.6% (93.9% to 99.3%) |
 
 The seen-template score mostly measures template memorisation. On unseen phrasings accuracy drops to
 48.3%: the model learned the wording of the templates more than the meaning of the reasons.
+The intervals in the table resample notes, which is too optimistic: the 147 held-out notes come from only
+22 templates, and the model mostly gets a whole template right or wrong. Resampling templates
+instead gives 24.1% to 68.7%.
 Leave-one-template-out over all eight templates gives 84.8% pooled accuracy (macro-F1 0.80),
 with the worst fold (template 7) at 42.9%. None of this says how the model would do
 on notes written by people; that needs real notes.
 
-On the held-out-template notes the zero-shot local LLM (qwen3.5:4b, no training notes, answer constrained to the 11 codes) reaches 96.6% accuracy and macro-F1 0.97, higher than the TF-IDF model's, and the two bootstrap intervals do not overlap. It returned 0 invalid answers and took a median of 6.0 s per note on a laptop GPU while other jobs were running (the linear model's prediction time was not measured). This is one run with one prompt and one small model, on clean synthetic notes whose templates and reason descriptions were written by the same author: it shows that here the LLM depends less on the wording of the templates, not how either method would do on real notes.
+On the held-out-template notes the zero-shot local LLM (qwen3.5:4b, no training notes, answer constrained to the 11 codes) reaches 96.6% accuracy (92.5% to 100.0% when templates are resampled) and macro-F1 0.97, higher than the TF-IDF model's; the two template-level intervals do not overlap. It returned 0 invalid answers and took a median of 6.0 s per note on a laptop GPU while other jobs were running (the linear model's prediction time was not measured). This is one run with one prompt and one small model, on clean synthetic notes whose templates and reason descriptions were written by the same author: it shows that here the LLM depends less on the wording of the templates, not how either method would do on real notes.
 
 ## 5. Power BI project
 

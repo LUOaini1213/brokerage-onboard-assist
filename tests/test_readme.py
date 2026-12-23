@@ -52,3 +52,13 @@ def test_summary_numbers_appear_in_the_readme():
     assert f"{s['counts']['shipments']:,}, {readme.pct(s['first3']['hold_rate'])}" in text
     assert f"{s['counts']['holds']:,}; {s['pareto']['top']}" in text
     assert readme.pct(s["classifier"]["heldout_accuracy"]) in text
+
+
+def test_mutation_report_covers_the_mutants_in_the_runner():
+    """The '42 of 42' in the README belongs to the present list of mutants, not to an older one."""
+    sys.path.insert(0, str(ROOT / "mutation"))
+    import mutate
+    report = readme.read_json(readme.RESULTS / "mutation_report.json")
+    assert [(r["mutant"], r["file"], r["bug"], r["tests"]) for r in report["results"]] == [
+        (m[0], m[1], m[5], m[4]) for m in mutate.MUTANTS]
+    assert report["killed"] == sum(r["killed"] for r in report["results"]) and report["total"] == len(mutate.MUTANTS)

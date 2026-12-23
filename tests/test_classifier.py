@@ -66,6 +66,18 @@ def test_keyword_baseline(text, label):
     assert clf.keyword_predict(text) == label
 
 
+def test_template_bootstrap_resamples_templates_not_notes():
+    # two templates, one all right and one all wrong: a resample is 0, 0.5 or 1, whatever the number of notes
+    y, p, g = ["A"] * 200, ["A"] * 100 + ["B"] * 100, ["t0"] * 100 + ["t1"] * 100
+    r = clf.template_bootstrap_ci(y, p, g)
+    assert r == {"templates": 2, "accuracy_95ci_by_template": [0.0, 1.0]}
+    lo, hi = clf.bootstrap_ci(y, p, ["A", "B"])["accuracy_95ci"]
+    assert 0.4 < lo < hi < 0.6
+    # every template half right: no spread between templates, so no width
+    r = clf.template_bootstrap_ci(y, ["A", "B"] * 100, g)
+    assert r["accuracy_95ci_by_template"] == [0.5, 0.5]
+
+
 def test_training_is_deterministic(holds):
     train, seen, _ = clf.split(holds)
     texts = [h["note"] for h in seen]

@@ -1,5 +1,5 @@
 {
-  "_about": "Official sources the rulebook cites. 'accessed' is the date the page was read for the first pass; docs/rule_check.md records the second, independent pass. 'read_with' says how the page was read: some sites refuse automated fetches, and the Australian Border Force pages were read in a browser.",
+  "_about": "Official sources the rulebook cites. 'accessed' is the date the page was read for the first pass; docs/rule_check.md records the second pass (not independent for the Australian Border Force and DAFF pages). 'read_with' says how the page was read: some sites refuse automated fetches, and the Australian Border Force pages were read in a browser.",
   "sources": [
     {
       "id": "SC-IMP-OVERVIEW",

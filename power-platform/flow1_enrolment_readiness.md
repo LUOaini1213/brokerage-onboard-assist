@@ -50,4 +50,4 @@ owner's own mailbox.
   of the SharePoint or Outlook step.
 - Not built: Try/Catch scopes with a failure notification, and re-scoring when a customer is edited later (the
   trigger covers creation only).
-- It is a simplified stand-in for the 44-rule validator of the analytics part (`src/boa/validator.py`).
+- It is a simplified stand-in for the analytics part's validator, which automates 39 of the 44 rules (`src/boa/validator.py`).

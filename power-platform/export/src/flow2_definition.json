@@ -14,14 +14,14 @@
         "flowclientsuspensiontime": null,
         "flowclientsuspensionreasondetails": null,
         "creator": {
-          "id": "5fefca60-458b-4b7c-8dbb-d12fcaa7396b",
+          "id": "00000000-0000-0000-0000-000000000000",
           "type": "User",
           "tenantId": "00000000-0000-0000-0000-000000000000"
         },
         "provisioningMethod": "FromDefinition",
         "failureAlertSubscription": true,
         "clientLastModifiedTime": "2026-11-15T14:53:49.8586726Z",
-        "lastModifiedBy": "5fefca60-458b-4b7c-8dbb-d12fcaa7396b",
+        "lastModifiedBy": "00000000-0000-0000-0000-000000000000",
         "connectionKeySavedTimeKey": "2026-11-15T14:53:49.8586726Z",
         "creationSource": "Portal",
         "modifiedSources": "Portal"

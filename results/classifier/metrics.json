@@ -253,6 +253,11 @@
       "macro_f1_95ci": [
         1.0,
         1.0
+      ],
+      "templates": 43,
+      "accuracy_95ci_by_template": [
+        1.0,
+        1.0
       ]
     },
     "keyword_rules": {
@@ -964,6 +969,11 @@
       "macro_f1_95ci": [
         0.281619,
         0.399806
+      ],
+      "templates": 22,
+      "accuracy_95ci_by_template": [
+        0.24132,
+        0.687024
       ]
     },
     "keyword_rules": {
@@ -1508,6 +1518,11 @@
         0.936624,
         0.992759
       ],
+      "templates": 43,
+      "accuracy_95ci_by_template": [
+        0.909091,
+        1.0
+      ],
       "invalid_outputs": 0,
       "median_seconds": 6.93
     },
@@ -1522,6 +1537,11 @@
       "macro_f1_95ci": [
         0.949354,
         0.99334
+      ],
+      "templates": 22,
+      "accuracy_95ci_by_template": [
+        0.924852,
+        1.0
       ],
       "invalid_outputs": 0,
       "median_seconds": 6.03

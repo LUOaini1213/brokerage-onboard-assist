@@ -79,7 +79,7 @@ def render_markdown():
         "",
         "Requirements are **paraphrased** from official public pages and were read on the access date shown. They "
         "are a study aid for a portfolio project, not customs or legal advice; check the live page before relying on "
-        "any of them. The second, independent check of every rule is in [rule_check.md](rule_check.md).",
+        "any of them. The second check of every rule is in [rule_check.md](rule_check.md); for the ten Australian rules it was not independent.",
         "",
         "Status: **verified** = the requirement as written was found in the cited source; **partially verified** = "
         "the core requirement was found but a detail used here (a tolerance, a base, a mapping) was not; **not "

@@ -108,5 +108,21 @@ def bootstrap_ci(y_true, y_pred, labels, n_boot=1000, seed=SEED):
     return {"accuracy_95ci": pct(acc), "macro_f1_95ci": pct(mf1)}
 
 
+def template_bootstrap_ci(y_true, y_pred, templates, n_boot=2000, seed=SEED):
+    """95% percentile bootstrap interval of accuracy that resamples whole templates instead of notes, and the
+    number of templates. Notes of one template share their wording and are mostly all right or all wrong together,
+    so resampling notes as if they were independent understates the uncertainty about new phrasings."""
+    groups = {}
+    for t, p, g in zip(y_true, y_pred, templates, strict=True):
+        n = groups.setdefault(g, [0, 0])
+        n[0] += t == p
+        n[1] += 1
+    a = np.asarray([groups[g] for g in sorted(groups)], dtype=float)
+    rng = np.random.default_rng(seed)
+    acc = [float(np.divide(*a[rng.integers(0, len(a), len(a))].sum(axis=0))) for _ in range(n_boot)]
+    return {"templates": len(a),
+            "accuracy_95ci_by_template": [float(np.percentile(acc, 2.5)), float(np.percentile(acc, 97.5))]}
+
+
 def majority_label(train):
     return Counter(h["reason_code"] for h in train).most_common(1)[0][0]

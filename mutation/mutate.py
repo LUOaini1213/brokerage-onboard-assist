@@ -202,6 +202,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("-k", default="")
     a = ap.parse_args()
+    if not any(a.k in m[0] for m in MUTANTS):
+        raise SystemExit(f"no mutant id contains {a.k!r}: nothing would be tested")
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp) / "repo"
         base.mkdir()

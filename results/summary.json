@@ -90,6 +90,11 @@
       0.401361,
       0.557823
     ],
+    "heldout_accuracy_95ci_by_template": [
+      0.24132,
+      0.687024
+    ],
+    "heldout_templates": 22,
     "heldout_keyword_accuracy": 0.115646,
     "heldout_majority_accuracy": 0.170068,
     "loto_accuracy": 0.84755,
@@ -111,6 +116,11 @@
           0.936624,
           0.992759
         ],
+        "templates": 43,
+        "accuracy_95ci_by_template": [
+          0.909091,
+          1.0
+        ],
         "invalid_outputs": 0,
         "median_seconds": 6.93
       },
@@ -125,6 +135,11 @@
         "macro_f1_95ci": [
           0.949354,
           0.99334
+        ],
+        "templates": 22,
+        "accuracy_95ci_by_template": [
+          0.924852,
+          1.0
         ],
         "invalid_outputs": 0,
         "median_seconds": 6.03

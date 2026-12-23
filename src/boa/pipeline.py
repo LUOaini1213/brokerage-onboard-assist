@@ -203,6 +203,7 @@ def _classifier(holds, out):
         res = {"tfidf_logreg": clf.evaluate(y, pred, labels), "keyword_rules": clf.evaluate(y, kw, labels),
                "majority": clf.evaluate(y, [majority] * len(y), labels)}
         res["tfidf_logreg"].update(clf.bootstrap_ci(y, pred, labels))
+        res["tfidf_logreg"].update(clf.template_bootstrap_ci(y, pred, [h["note_template"] for h in test]))
         res["keyword_rules"].update(clf.bootstrap_ci(y, kw, labels))
         result[split_name] = res
         for h, p, k in zip(test, pred, kw):
@@ -234,6 +235,8 @@ def _classifier(holds, out):
         "heldout_accuracy": result["heldout"]["tfidf_logreg"]["accuracy"],
         "heldout_macro_f1": result["heldout"]["tfidf_logreg"]["macro_f1"],
         "heldout_accuracy_95ci": result["heldout"]["tfidf_logreg"]["accuracy_95ci"],
+        "heldout_accuracy_95ci_by_template": result["heldout"]["tfidf_logreg"]["accuracy_95ci_by_template"],
+        "heldout_templates": result["heldout"]["tfidf_logreg"]["templates"],
         "heldout_keyword_accuracy": result["heldout"]["keyword_rules"]["accuracy"],
         "heldout_majority_accuracy": result["heldout"]["majority"]["accuracy"],
         "loto_accuracy": result["leave_one_template_out"]["pooled_accuracy"],
@@ -264,10 +267,12 @@ def _llm_metrics(rows, labels, notes):
         p = [by_id[r["hold_id"]]["label"] for r in test]
         e = clf.evaluate(y, p, labels)
         e.update(clf.bootstrap_ci(y, p, labels))
+        e.update(clf.template_bootstrap_ci(y, p, [r["note_template"] for r in test]))
         e["invalid_outputs"] = sum(by_id[r["hold_id"]]["label"] == "INVALID" for r in test)
         lat = sorted(float(by_id[r["hold_id"]]["seconds"]) for r in test)
         e["median_seconds"] = lat[len(lat) // 2]
         out[split_name] = {k: e[k] for k in ("n", "accuracy", "macro_f1", "accuracy_95ci", "macro_f1_95ci",
+                                             "templates", "accuracy_95ci_by_template",
                                              "invalid_outputs", "median_seconds")}
     return out
 

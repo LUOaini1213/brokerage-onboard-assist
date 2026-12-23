@@ -60,6 +60,9 @@ def numbers(summary, metrics, mutation):
         "clf_train": str(c["n_train"]), "clf_seen_n": str(c["n_test_seen"]), "clf_held_n": str(c["n_test_heldout"]),
         "clf_seen_acc": pct(c["seen_accuracy"]), "clf_held_acc": pct(c["heldout_accuracy"]),
         "clf_held_ci": f"{pct(c['heldout_accuracy_95ci'][0])} to {pct(c['heldout_accuracy_95ci'][1])}",
+        "clf_held_ci_template": f"{pct(c['heldout_accuracy_95ci_by_template'][0])} to "
+                                f"{pct(c['heldout_accuracy_95ci_by_template'][1])}",
+        "clf_held_templates": str(c["heldout_templates"]),
         "clf_held_f1": f"{c['heldout_macro_f1']:.2f}",
         "clf_seen_kw": pct(metrics["seen"]["keyword_rules"]["accuracy"]),
         "clf_held_kw": pct(held["keyword_rules"]["accuracy"]),
@@ -108,16 +111,17 @@ def llm_sentence(llm, c):
                 "so no LLM result is reported.")
     e = llm["heldout"]
     diff = e["accuracy"] - c["heldout_accuracy"]
-    lo, hi = e["accuracy_95ci"]
-    clo, chi = c["heldout_accuracy_95ci"]
+    lo, hi = e["accuracy_95ci_by_template"]
+    clo, chi = c["heldout_accuracy_95ci_by_template"]
     if lo > chi:
-        verdict = "higher than the TF-IDF model's, and the two bootstrap intervals do not overlap"
+        verdict = "higher than the TF-IDF model's; the two template-level intervals do not overlap"
     elif hi < clo:
-        verdict = "lower than the TF-IDF model's, and the two bootstrap intervals do not overlap"
+        verdict = "lower than the TF-IDF model's; the two template-level intervals do not overlap"
     else:
-        verdict = ("higher" if diff > 0 else "lower") + " than the TF-IDF model's, but the bootstrap intervals overlap"
+        verdict = ("higher" if diff > 0 else "lower") + " than the TF-IDF model's, but the template-level intervals overlap"
     return (f"On the held-out-template notes the zero-shot local LLM ({llm['model']}, no training notes, answer "
-            f"constrained to the 11 codes) reaches {pct(e['accuracy'])} accuracy and macro-F1 {e['macro_f1']:.2f}, "
+            f"constrained to the 11 codes) reaches {pct(e['accuracy'])} accuracy ({pct(lo)} to {pct(hi)} when templates are "
+            f"resampled) and macro-F1 {e['macro_f1']:.2f}, "
             f"{verdict}. It returned {e['invalid_outputs']} invalid answers and took a median of "
             f"{e['median_seconds']:.1f} s per note on a laptop GPU while other jobs were running (the linear model's "
             f"prediction time was not measured). This is one run with one prompt and one small model, on clean "
