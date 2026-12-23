@@ -163,8 +163,8 @@ def _owner_names():
 
 
 def account_identifiers(blob):
-    """What in the bytes of an exported file would point to a real account. Placeholders are listed and everything
-    else is refused, so the check needs no list of the real values."""
+    """What in the bytes of an exported file would point to a real account: addresses, sites, tenants, environments
+    and ids of people. Any value that is not a listed placeholder is refused, so no list of real values is needed."""
     text = blob.replace(b"\0", b"").decode("utf-8", "replace")
     found = [m for m in re.findall(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}", text) if m != "owner@example.edu"]
     found += [h for h in re.findall(r"([\w-]+)\.sharepoint\.com", text) if h != "contoso-my"]
@@ -174,8 +174,10 @@ def account_identifiers(blob):
     found += re.findall(r"(?<![0-9a-fA-F-])[A-Za-z]\d{7}(?![0-9a-zA-Z-])", text)
     found += [e for e in re.findall(r'"sourceEnvironment":"([^"]+)"', text) if not e.startswith("Contoso ")]
     # directory ids of the person and the tenant
-    ids = re.findall(r'"(?:creator|createdBy|lastModifiedBy|owner)"\s*:\s*(?:\{\s*"id"\s*:\s*)?"([0-9a-fA-F-]{36})"', text)
+    ids = re.findall(r'"(?:creator|createdBy|lastModifiedBy|owner)"\s*:\s*(?:\{[^{}]*?"id"\s*:\s*)?"([0-9a-fA-F-]{36})"', text)
     ids += re.findall(r'"(?:tenantId|objectId|principalId|userId)"\s*:\s*"([^"]+)"', text)
+    # environment ids; the default environment's id is "Default-" and the tenant id
+    ids += re.findall(r"(?i)(?:\bdefault-|/environments/)([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})", text)
     found += [i for i in ids if i != "00000000-0000-0000-0000-000000000000"]
     found += [n for n in _owner_names() if n.lower() in text.lower()]
     return found
@@ -193,6 +195,9 @@ def test_exports_open_and_hold_no_account_identifier():
 
 @pytest.mark.parametrize("planted", [
     '{"creator": {"id": "12345678-1234-1234-1234-123456789abc", "type": "User"}}',
+    '{"creator": {"type": "User", "id": "12345678-1234-1234-1234-123456789abc"}}',
+    '"environmentName":"Default-12345678-1234-1234-1234-123456789abc"',
+    "/providers/Microsoft.PowerApps/environments/12345678-1234-1234-1234-123456789abc/apis",
     '{"lastModifiedBy":"12345678-1234-1234-1234-123456789abc"}',
     '{"tenantId": "12345678-1234-1234-1234-123456789abc"}',
     '"someone@uni.example.org"', "https://tenant-my.sharepoint.com/", "https://contoso-my.sharepoint.com/personal/x_uni_org",

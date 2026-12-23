@@ -20,7 +20,7 @@ are paraphrased from official public pages and are a study aid, not customs or l
 | 3. Validator | Document-readiness checks that cite the rules, a readiness score and a draft customer handling note | tested with hand-worked cases |
 | 4. Root-cause analytics | Hold-reason Pareto, time to release by reason and lane, a classifier from hold notes to reason codes | computed on the synthetic data only |
 | 5. [Power BI project](powerbi) | PBIP: TMDL semantic model and PBIR report (funnel, first-three hold rate, Pareto, clearance lead time, action log) | **not yet opened in Power BI Desktop**; checked offline (below) |
-| 6. [Power Apps and Power Automate](power-platform/README.md) | A canvas app and two cloud flows on three Microsoft Lists | **built and tested by hand in a Microsoft 365 account**; package exports included |
+| 6. [Power Apps and Power Automate](power-platform/README.md) | A canvas app and two cloud flows on three Microsoft Lists | **built and tested by hand in a Microsoft 365 account** (one test case per flow; app tried only in preview); package exports included |
 
 ## Headline numbers (synthetic data)
 
@@ -173,7 +173,7 @@ connectors only: a canvas app "Brokerage Onboard Assist" (enrolment screen and a
 hold highlighting and an action form) and two cloud flows (an enrolment readiness check and a first-three-shipments
 hold alert) on three Microsoft Lists with synthetic rows. One test case was run for each flow and one action was
 logged from the app in preview. The app has not been shared with other users. The **package exports of the app
-and both flows are in `power-platform/export/`**, with the account name and site address replaced by placeholders:
+and both flows are in `power-platform/export/`**, with account identifiers replaced by placeholders:
 [power-platform/README.md](power-platform/README.md) gives the facts, the build sheets and three screenshots.
 
 ![First three shipments screen of the canvas app](power-platform/screenshots/app_first_three_shipments.png)

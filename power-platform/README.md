@@ -91,9 +91,10 @@ Exported on 17 November 2026 with the standard "Export package" command of Power
 
 **The packages were edited after export, in one way only:** what identifies the owner's account was replaced by
 placeholders, by byte replacement inside the archives: the account name (an `owner` address at `example.edu`), the
-personal site address (host `contoso-my.sharepoint.com`), the organisation name in the environment label (Contoso),
-and the tenant identifier and the owner's directory object id (a zero GUID; the object id was replaced later, on
-23 December 2026). Formulas, expressions, steps and the list, app, flow and connection identifiers are as exported. Because of the placeholders an import will ask for connections and the flows' site and list must be
+personal site address (host `contoso-my.sharepoint.com`), and the tenant identifier and the owner's directory object
+id (a zero GUID; the object id was replaced later, on 23 December 2026). The app package's environment label reads
+`Contoso`, which is a placeholder too. Formulas, expressions, steps and the list, app, flow and connection identifiers
+are as exported. Because of the placeholders an import will ask for connections and the flows' site and list must be
 re-pointed; that import has not been tried. `tests/test_power_platform.py` checks that the archives open, that no
 account identifier is left in them and that the extracted sources match the archives.
 
